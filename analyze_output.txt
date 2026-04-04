@@ -1,0 +1,36 @@
+Resolving dependencies...
+Downloading packages...
+  characters 1.4.0 (1.4.1 available)
+  flutter_svg 2.2.3 (2.2.4 available)
+  google_fonts 6.3.3 (8.0.2 available)
+  hooks 1.0.1 (1.0.2 available)
+  matcher 0.12.17 (0.12.19 available)
+  material_color_utilities 0.11.1 (0.13.0 available)
+  meta 1.17.0 (1.18.1 available)
+  mime 1.0.6 (2.0.0 available)
+  native_toolchain_c 0.17.4 (0.17.5 available)
+  share_plus 7.2.2 (12.0.1 available)
+  share_plus_platform_interface 3.4.0 (6.1.0 available)
+  source_span 1.10.1 (1.10.2 available)
+  sqflite_android 2.4.2+2 (2.4.2+3 available)
+  test_api 0.7.7 (0.7.10 available)
+  uuid 4.5.2 (4.5.3 available)
+  vector_graphics_compiler 1.1.20 (1.2.0 available)
+  win32 5.15.0 (6.0.0 available)
+Got dependencies!
+17 packages have newer versions incompatible with dependency constraints.
+Try `flutter pub outdated` for more information.
+Analyzing Event-X...                                            
+
+   info • Parameter 'key' could be a super parameter • lib/screens/checkout/widgets/timer_badge.dart:9:9 • use_super_parameters
+   info • Use a 'SizedBox' to add whitespace to a layout • lib/screens/favorites/widgets/favorite_event_card.dart:68:17 • sized_box_for_whitespace
+   info • 'withOpacity' is deprecated and shouldn't be used. Use .withValues() to avoid precision loss • lib/screens/home_feed/widgets/event_card.dart:219:35 • deprecated_member_use
+   info • Don't use 'BuildContext's across async gaps • lib/screens/location_selector/location_selector_sheet.dart:171:27 • use_build_context_synchronously
+   info • Don't use 'BuildContext's across async gaps • lib/screens/location_selector/location_selector_sheet.dart:189:21 • use_build_context_synchronously
+   info • Don't use 'BuildContext's across async gaps • lib/screens/location_selector/location_selector_sheet.dart:192:28 • use_build_context_synchronously
+   info • Don't use 'BuildContext's across async gaps • lib/screens/location_selector/location_selector_sheet.dart:207:23 • use_build_context_synchronously
+   info • Don't use 'BuildContext's across async gaps • lib/screens/transfer_ticket/transfer_ticket_screen.dart:283:21 • use_build_context_synchronously
+   info • Don't use 'BuildContext's across async gaps • lib/screens/transfer_ticket/transfer_ticket_screen.dart:286:28 • use_build_context_synchronously
+   info • Don't use 'BuildContext's across async gaps • lib/screens/transfer_ticket/transfer_ticket_screen.dart:300:23 • use_build_context_synchronously
+
+10 issues found. (ran in 1.2s)
