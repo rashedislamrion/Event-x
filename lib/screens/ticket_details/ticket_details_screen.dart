@@ -3,6 +3,8 @@ import '../../../theme/app_theme.dart';
 import '../../../models/ticket_model.dart';
 import 'widgets/ticket_card.dart';
 import '../transfer_ticket/transfer_ticket_screen.dart';
+import '../tickets/list_for_resale_screen.dart';
+import '../tickets/enhanced_qr_screen.dart';
 
 class TicketDetailsScreen extends StatelessWidget {
   final Ticket ticket;
@@ -35,7 +37,7 @@ class TicketDetailsScreen extends StatelessWidget {
                         const SizedBox(height: 16),
                         TicketCardDetail(ticket: ticket),
                         const SizedBox(
-                          height: 100,
+                          height: 160,
                         ), // Space for fixed bottom buttons
                       ],
                     ),
@@ -49,44 +51,80 @@ class TicketDetailsScreen extends StatelessWidget {
       bottomSheet: Container(
         color: Colors.transparent,
         padding: const EdgeInsets.fromLTRB(16, 0, 16, 24),
-        child: Row(
+        child: Column(
+          mainAxisSize: MainAxisSize.min,
           children: [
-            // Transfer Button
-            Expanded(
-              flex: 45,
-              child: _buildActionButton(
-                context,
-                icon: Icons.send,
-                label: "Transfer",
-                isOutline: true,
-                onTap: () {
-                  Navigator.push(
+            Row(
+              children: [
+                // Transfer Button
+                Expanded(
+                  flex: 45,
+                  child: _buildActionButton(
                     context,
-                    MaterialPageRoute(
-                      builder: (context) =>
-                          TransferTicketScreen(ticket: ticket),
-                    ),
-                  );
-                },
-              ),
+                    icon: Icons.send,
+                    label: "Transfer",
+                    isOutline: true,
+                    onTap: () {
+                      Navigator.push(
+                        context,
+                        MaterialPageRoute(
+                          builder: (context) =>
+                              TransferTicketScreen(ticket: ticket),
+                        ),
+                      );
+                    },
+                  ),
+                ),
+                const SizedBox(width: 12),
+                // QR Button
+                Expanded(
+                  flex: 55,
+                  child: _buildActionButton(
+                    context,
+                    icon: Icons.qr_code,
+                    label: "View QR",
+                    isGradient: true,
+                    onTap: () {
+                      Navigator.push(
+                        context,
+                        MaterialPageRoute(
+                          builder: (context) => EnhancedQRScreen(
+                            ticketId: ticket.ticketId,
+                            eventName: ticket.event.title,
+                            seatNumber: ticket.seats,
+                          ),
+                        ),
+                      );
+                    },
+                  ),
+                ),
+              ],
             ),
-            const SizedBox(width: 12),
-            // My Ticket Button
-            Expanded(
-              flex: 55,
-              child: _buildActionButton(
-                context,
-                icon: Icons.confirmation_number,
-                label: "My Ticket",
-                isGradient: true,
-                onTap: () {
-                  ScaffoldMessenger.of(context).showSnackBar(
-                    const SnackBar(
-                      content: Text("Ticket refreshed successfully!"),
-                    ),
-                  );
-                },
-              ),
+            const SizedBox(height: 12),
+            // Resale Button
+            Row(
+              children: [
+                Expanded(
+                  child: _buildActionButton(
+                    context,
+                    icon: Icons.currency_exchange,
+                    label: "List for Resale",
+                    isOutline: true,
+                    onTap: () {
+                      Navigator.push(
+                        context,
+                        MaterialPageRoute(
+                          builder: (context) => ListForResaleScreen(
+                            ticketId: ticket.ticketId,
+                            eventName: ticket.event.title,
+                            originalPrice: ticket.event.price.toDouble(),
+                          ),
+                        ),
+                      );
+                    },
+                  ),
+                ),
+              ],
             ),
           ],
         ),

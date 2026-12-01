@@ -1,4 +1,6 @@
 import 'package:flutter/material.dart';
+import 'package:provider/provider.dart';
+import '../../providers/user_provider.dart';
 import '../../models/booking_data.dart';
 import 'widgets/timer_badge.dart';
 import 'widgets/payment_card.dart';
@@ -423,6 +425,13 @@ class _CheckoutScreenState extends State<CheckoutScreen> {
             ),
             child: ElevatedButton(
               onPressed: () {
+                final user = Provider.of<UserProvider>(context, listen: false).currentUser;
+                
+                if (user != null && user.isNIDVerified && !user.canPurchaseTickets) {
+                  _showPurchaseLimitDialog();
+                  return;
+                }
+
                 Navigator.push(
                   context,
                   MaterialPageRoute(
@@ -454,6 +463,38 @@ class _CheckoutScreenState extends State<CheckoutScreen> {
                 ],
               ),
             ),
+          ),
+        ],
+      ),
+    );
+  }
+
+  void _showPurchaseLimitDialog() {
+    showDialog(
+      context: context,
+      builder: (context) => AlertDialog(
+        backgroundColor: const Color(0xFF1A1A1A),
+        shape: RoundedRectangleBorder(
+          borderRadius: BorderRadius.circular(20),
+        ),
+        title: Row(
+          children: [
+            const Icon(Icons.warning, color: Color(0xFFFF9800)),
+            const SizedBox(width: 12),
+            const Text(
+              'Purchase Limit Reached',
+              style: TextStyle(color: Colors.white, fontSize: 18),
+            ),
+          ],
+        ),
+        content: const Text(
+          'You have reached your purchase limit of 2 tickets for verified NID users. This policy ensures fair ticket distribution and prevents scalping.',
+          style: TextStyle(color: Color(0xFF9E9E9E), fontSize: 14),
+        ),
+        actions: [
+          TextButton(
+            onPressed: () => Navigator.pop(context),
+            child: const Text('OK', style: TextStyle(color: Color(0xFF2979FF))),
           ),
         ],
       ),

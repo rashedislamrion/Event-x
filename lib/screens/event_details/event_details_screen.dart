@@ -6,6 +6,7 @@ import 'widgets/event_info_section.dart';
 import 'widgets/attendance_section.dart';
 import 'widgets/about_section.dart';
 import 'widgets/organizer_section.dart';
+import 'widgets/whos_coming_section.dart';
 import 'widgets/bottom_ticket_bar.dart';
 
 class EventDetailsScreen extends StatelessWidget {
@@ -27,6 +28,7 @@ class EventDetailsScreen extends StatelessWidget {
                 EventInfoSection(event: event),
                 AttendanceSection(event: event),
                 AboutSection(event: event),
+                WhosComingSection(eventId: event.id),
                 OrganizerSection(event: event),
                 const SizedBox(height: 100), // Space for bottom bar
               ],

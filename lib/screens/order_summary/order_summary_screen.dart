@@ -1,6 +1,8 @@
 import 'package:flutter/material.dart';
 import 'dart:async';
+import 'dart:ui';
 import '../../models/booking_data.dart';
+import '../../utils/whatsapp_ticket_service.dart';
 import 'widgets/selection_card.dart';
 import 'widgets/payment_breakdown.dart';
 
@@ -124,7 +126,12 @@ class _OrderSummaryScreenState extends State<OrderSummaryScreen> {
               textAlign: TextAlign.center,
               style: TextStyle(color: Colors.grey, fontSize: 14),
             ),
-            const SizedBox(height: 32),
+            const SizedBox(height: 24),
+
+            // ── WhatsApp Delivery Section ──
+            _buildWhatsAppButton(context),
+            const SizedBox(height: 14),
+
             SizedBox(
               width: double.infinity,
               height: 50,
@@ -149,6 +156,231 @@ class _OrderSummaryScreenState extends State<OrderSummaryScreen> {
             ),
           ],
         ),
+      ),
+    );
+  }
+
+  // ─── WhatsApp Delivery Widgets ────────────────────────────
+
+  Widget _buildWhatsAppButton(BuildContext dialogContext) {
+    return ClipRRect(
+      borderRadius: BorderRadius.circular(16),
+      child: BackdropFilter(
+        filter: ImageFilter.blur(sigmaX: 8, sigmaY: 8),
+        child: Container(
+          width: double.infinity,
+          padding: const EdgeInsets.all(16),
+          decoration: BoxDecoration(
+            gradient: LinearGradient(
+              colors: [
+                const Color(0xFF25D366).withValues(alpha: 0.15),
+                Colors.transparent,
+              ],
+            ),
+            borderRadius: BorderRadius.circular(16),
+            border: Border.all(
+              color: const Color(0xFF25D366).withValues(alpha: 0.3),
+            ),
+          ),
+          child: Column(
+            children: [
+              Row(
+                children: [
+                  Container(
+                    padding: const EdgeInsets.all(10),
+                    decoration: BoxDecoration(
+                      color: const Color(0xFF25D366).withValues(alpha: 0.2),
+                      shape: BoxShape.circle,
+                    ),
+                    child: const Icon(
+                      Icons.chat_rounded,
+                      color: Color(0xFF25D366),
+                      size: 22,
+                    ),
+                  ),
+                  const SizedBox(width: 12),
+                  const Expanded(
+                    child: Column(
+                      crossAxisAlignment: CrossAxisAlignment.start,
+                      children: [
+                        Text(
+                          'Send to WhatsApp',
+                          style: TextStyle(
+                            color: Colors.white,
+                            fontSize: 14,
+                            fontWeight: FontWeight.bold,
+                          ),
+                        ),
+                        SizedBox(height: 2),
+                        Text(
+                          'Get your ticket instantly',
+                          style: TextStyle(
+                            color: Color(0xFF9E9E9E),
+                            fontSize: 11,
+                          ),
+                        ),
+                      ],
+                    ),
+                  ),
+                ],
+              ),
+              const SizedBox(height: 12),
+              SizedBox(
+                width: double.infinity,
+                height: 46,
+                child: DecoratedBox(
+                  decoration: BoxDecoration(
+                    gradient: const LinearGradient(
+                      colors: [Color(0xFF25D366), Color(0xFF128C7E)],
+                    ),
+                    borderRadius: BorderRadius.circular(23),
+                    boxShadow: [
+                      BoxShadow(
+                        color: const Color(0xFF25D366).withValues(alpha: 0.3),
+                        blurRadius: 12,
+                        offset: const Offset(0, 6),
+                      ),
+                    ],
+                  ),
+                  child: TextButton.icon(
+                    onPressed: () => _onSendToWhatsApp(dialogContext),
+                    icon: const Icon(Icons.send_rounded,
+                        color: Colors.white, size: 18),
+                    label: const Text(
+                      'Send Ticket',
+                      style: TextStyle(
+                        color: Colors.white,
+                        fontWeight: FontWeight.bold,
+                        fontSize: 14,
+                      ),
+                    ),
+                  ),
+                ),
+              ),
+            ],
+          ),
+        ),
+      ),
+    );
+  }
+
+  Future<void> _onSendToWhatsApp(BuildContext dialogContext) async {
+    final message =
+        WhatsAppTicketService.generateTicketMessage(widget.bookingData);
+
+    // Show preview first
+    final shouldSend = await showDialog<bool>(
+      context: dialogContext,
+      builder: (ctx) => AlertDialog(
+        backgroundColor: const Color(0xFF1A1A1A),
+        shape:
+            RoundedRectangleBorder(borderRadius: BorderRadius.circular(20)),
+        title: const Row(
+          children: [
+            Icon(Icons.preview_rounded, color: Color(0xFF25D366), size: 22),
+            SizedBox(width: 10),
+            Text('Message Preview',
+                style: TextStyle(color: Colors.white, fontSize: 16)),
+          ],
+        ),
+        content: SizedBox(
+          width: double.maxFinite,
+          child: SingleChildScrollView(
+            child: Text(
+              message,
+              style: const TextStyle(
+                color: Color(0xFF9E9E9E),
+                fontSize: 13,
+                height: 1.5,
+              ),
+            ),
+          ),
+        ),
+        actions: [
+          TextButton(
+            onPressed: () => Navigator.pop(ctx, false),
+            child: const Text('Cancel',
+                style: TextStyle(color: Color(0xFF9E9E9E))),
+          ),
+          TextButton(
+            onPressed: () => Navigator.pop(ctx, true),
+            child: const Text('Send',
+                style: TextStyle(color: Color(0xFF25D366))),
+          ),
+        ],
+      ),
+    );
+
+    if (shouldSend != true) return;
+    if (!mounted) return;
+
+    final sent = await WhatsAppTicketService.launchWhatsApp(message);
+
+    if (!mounted) return;
+
+    if (sent) {
+      if (!dialogContext.mounted) return;
+      _showDeliveryConfirmation(dialogContext);
+    } else {
+      ScaffoldMessenger.of(context).showSnackBar(
+        SnackBar(
+          content: const Text('WhatsApp is not installed'),
+          backgroundColor: const Color(0xFFE91E63),
+          behavior: SnackBarBehavior.floating,
+          shape:
+              RoundedRectangleBorder(borderRadius: BorderRadius.circular(12)),
+        ),
+      );
+    }
+  }
+
+  void _showDeliveryConfirmation(BuildContext dialogContext) {
+    showDialog(
+      context: dialogContext,
+      builder: (ctx) => AlertDialog(
+        backgroundColor: const Color(0xFF1A1A1A),
+        shape:
+            RoundedRectangleBorder(borderRadius: BorderRadius.circular(20)),
+        content: Column(
+          mainAxisSize: MainAxisSize.min,
+          children: [
+            const SizedBox(height: 8),
+            Container(
+              width: 72,
+              height: 72,
+              decoration: const BoxDecoration(
+                gradient: LinearGradient(
+                  colors: [Color(0xFF25D366), Color(0xFF128C7E)],
+                ),
+                shape: BoxShape.circle,
+              ),
+              child: const Icon(Icons.check_rounded,
+                  color: Colors.white, size: 36),
+            ),
+            const SizedBox(height: 18),
+            const Text(
+              'Sent to WhatsApp!',
+              style: TextStyle(
+                color: Colors.white,
+                fontSize: 18,
+                fontWeight: FontWeight.bold,
+              ),
+            ),
+            const SizedBox(height: 8),
+            const Text(
+              'Your ticket has been sent via WhatsApp.',
+              textAlign: TextAlign.center,
+              style: TextStyle(color: Color(0xFF9E9E9E), fontSize: 13),
+            ),
+          ],
+        ),
+        actions: [
+          TextButton(
+            onPressed: () => Navigator.pop(ctx),
+            child: const Text('Done',
+                style: TextStyle(color: Color(0xFF25D366))),
+          ),
+        ],
       ),
     );
   }

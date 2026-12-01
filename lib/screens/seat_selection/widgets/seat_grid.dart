@@ -1,13 +1,24 @@
 import 'package:flutter/material.dart';
 import 'package:google_fonts/google_fonts.dart';
 import '../../../models/seat_model.dart';
+import '../../../models/group_booking_model.dart';
 import 'seat_widget.dart';
 
 class SeatGrid extends StatelessWidget {
   final List<Seat> seats;
   final void Function(Seat) onSeatTap;
+  final Map<String, Friend> friendSeatMap;
+  final bool showFriends;
+  final void Function(Friend)? onFriendTap;
 
-  const SeatGrid({super.key, required this.seats, required this.onSeatTap});
+  const SeatGrid({
+    super.key,
+    required this.seats,
+    required this.onSeatTap,
+    this.friendSeatMap = const {},
+    this.showFriends = false,
+    this.onFriendTap,
+  });
 
   static const _rowLabels = ['A', 'B', 'C', 'D', 'E', 'F', 'G', 'H'];
 
@@ -77,12 +88,7 @@ class SeatGrid extends StatelessWidget {
                   final seat = rowSeats[s];
                   return Padding(
                     padding: EdgeInsets.only(right: s < 3 ? seatSpacingH : 0),
-                    child: SeatWidget(
-                      key: ValueKey(seat.id),
-                      seat: seat,
-                      size: seatSize,
-                      onTap: () => _handleSeatTap(context, seat),
-                    ),
+                    child: _buildSeatWithFriend(seat, seatSize, context),
                   );
                 }),
                 // Centre aisle
@@ -92,18 +98,75 @@ class SeatGrid extends StatelessWidget {
                   final seat = rowSeats[s + 4];
                   return Padding(
                     padding: EdgeInsets.only(left: s > 0 ? seatSpacingH : 0),
-                    child: SeatWidget(
-                      key: ValueKey(seat.id),
-                      seat: seat,
-                      size: seatSize,
-                      onTap: () => _handleSeatTap(context, seat),
-                    ),
+                    child: _buildSeatWithFriend(seat, seatSize, context),
                   );
                 }),
               ],
             ),
           );
         }),
+      ),
+    );
+  }
+
+  Widget _buildSeatWithFriend(Seat seat, double seatSize, BuildContext context) {
+    final friend = showFriends ? friendSeatMap[seat.id] : null;
+
+    if (friend == null) {
+      return SeatWidget(
+        key: ValueKey(seat.id),
+        seat: seat,
+        size: seatSize,
+        onTap: () => _handleSeatTap(context, seat),
+      );
+    }
+
+    return SizedBox(
+      width: seatSize,
+      height: seatSize,
+      child: Stack(
+        clipBehavior: Clip.none,
+        children: [
+          SeatWidget(
+            key: ValueKey(seat.id),
+            seat: seat,
+            size: seatSize,
+            onTap: () => _handleSeatTap(context, seat),
+          ),
+          // Friend avatar badge
+          Positioned(
+            top: -4,
+            right: -4,
+            child: GestureDetector(
+              onTap: () => onFriendTap?.call(friend),
+              child: Container(
+                width: 18,
+                height: 18,
+                decoration: BoxDecoration(
+                  gradient: const LinearGradient(
+                    colors: [Color(0xFF2979FF), Color(0xFF1565C0)],
+                  ),
+                  shape: BoxShape.circle,
+                  border: Border.all(color: Colors.white, width: 1.5),
+                  boxShadow: [
+                    BoxShadow(
+                      color:
+                          const Color(0xFF2979FF).withValues(alpha: 0.5),
+                      blurRadius: 6,
+                      spreadRadius: 1,
+                    ),
+                  ],
+                ),
+                child: Center(
+                  child: Text(
+                    friend.avatar ?? '👤',
+                    style: const TextStyle(fontSize: 9),
+                  ),
+                ),
+              ),
+            ),
+          ),
+        ],
       ),
     );
   }

@@ -29,6 +29,12 @@ class LegendWidget extends StatelessWidget {
             label: 'Sold',
             labelColor: const Color(0xFF9E9E9E),
           ),
+          const SizedBox(width: 32),
+          _LegendItem(
+            color: const Color(0xFF2979FF),
+            label: 'Friend',
+            labelColor: const Color(0xFF2979FF),
+          ),
         ],
       ),
     );
